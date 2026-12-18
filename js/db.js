@@ -2,7 +2,7 @@
 // поэтому все сущности (ER-модель) хранятся в браузере.
 // Сущности: User, Car, Branch, Route, Booking, Payment, Review, Notification, Favorite.
 
-const KEY = 'zarulem_db_v1';
+const KEY = 'zarulem_db_v2'; // v2: расширенный автопарк + электро
 let db = null;
 
 export async function hash(password) {
@@ -64,6 +64,62 @@ async function seed() {
       desc: D('Доступный и современный кроссовер для города и коротких поездок в горы.', 'Қала мен тауға қысқа сапарларға арналған қолжетімді заманауи кроссовер.', 'Affordable modern crossover for the city and short trips to the mountains.') },
     { id: 'c14', brand: 'Volkswagen', model: 'Polo', year: 2021, category: 'economy', body: 'sedan', transmission: 'manual', fuel: 'petrol', seats: 5, price: 11000, color: '#9AA0A6', branchId: 'b5', image: '', available: true, features: ['ac', 'bluetooth'],
       desc: D('Самый бюджетный вариант на механике — для тех, кто любит контроль.', 'Механикадағы ең үнемді нұсқа — бақылауды ұнататындарға.', 'The most budget-friendly manual car — for those who like control.') },
+    ...[
+      ['Rolls-Royce', 'Phantom', 2023, 'premium', 'sedan', 'auto', 'petrol', 5, 350000, '#111114', 'b2', ['ac', 'camera', 'leather', 'heated', 'cruise', 'navi', 'sunroof'],
+        D('Абсолютная роскошь: V12, «звёздное небо» в салоне и водитель по желанию. Для свадеб и VIP-встреч.', 'Шынайы сән-салтанат: V12, салондағы «жұлдызды аспан» және қалауыңызша жүргізуші. Той мен VIP кездесулерге.', 'Absolute luxury: V12, starlight headliner and an optional chauffeur. For weddings and VIP meetings.')],
+      ['Nissan', 'Skyline GT-R R34', 1999, 'sport', 'coupe', 'manual', 'petrol', 4, 120000, '#2F4FA8', 'b2', ['ac', 'sport'],
+        D('Культовый японский спорткар с мотором RB26 и полным приводом. Мечта любого JDM-фаната.', 'RB26 қозғалтқышы мен толық жетегі бар атақты жапон спорткары. Әрбір JDM жанкүйерінің арманы.', 'Iconic Japanese sports car with the RB26 engine and AWD. Every JDM fan’s dream.')],
+      ['Lada', 'Priora', 2015, 'economy', 'sedan', 'manual', 'petrol', 5, 8000, '#E9E9EC', 'b5', ['ac'],
+        D('Самый доступный автомобиль в парке. Простая, понятная и неприхотливая.', 'Автопарктегі ең қолжетімді көлік. Қарапайым, түсінікті әрі төзімді.', 'The most affordable car in the fleet. Simple, honest and unpretentious.')],
+      ['Lexus', 'LX 570', 2020, 'premium', 'suv', 'auto', 'petrol', 7, 70000, '#2B2B2E', 'b4', ['ac', 'camera', 'awd', 'leather', 'navi', 'heated', 'sunroof'],
+        D('Роскошный внедорожник с V8: комфорт премиум-седана и проходимость для гор.', 'V8 қозғалтқышы бар сәнді жолтабмас: премиум седанның жайлылығы және тауға жарамды өтімділік.', 'Luxury V8 SUV: the comfort of a premium sedan with real mountain capability.')],
+      ['Lexus', 'IS 350', 2018, 'business', 'sedan', 'auto', 'petrol', 5, 35000, '#8B1E2A', 'b3', ['ac', 'camera', 'leather', 'heated', 'sport'],
+        D('Спортивный бизнес-седан с атмосферным V6 и задним приводом.', 'Атмосфералық V6 пен артқы жетегі бар спорттық бизнес-седан.', 'Sporty business sedan with a naturally aspirated V6 and rear-wheel drive.')],
+      ['Haval', 'M6', 2023, 'crossover', 'crossover', 'auto', 'petrol', 5, 15000, '#F2F2F2', 'b1', ['ac', 'camera', 'bluetooth'],
+        D('Просторный и недорогой кроссовер — практичный выбор для семьи.', 'Кең әрі арзан кроссовер — отбасыға тиімді таңдау.', 'Spacious and affordable crossover — a practical family choice.')],
+      ['Toyota', 'Camry 70', 2020, 'business', 'sedan', 'auto', 'petrol', 5, 22000, '#1C1C1E', 'b1', ['ac', 'camera', 'carplay', 'leather', 'cruise'],
+        D('Проверенная классика бизнес-класса: надёжная, комфортная и вместительная.', 'Бизнес-кластың сыннан өткен классикасы: сенімді, жайлы және кең.', 'Proven business-class classic: reliable, comfortable and roomy.')],
+      ['Ferrari', 'F40', 1990, 'sport', 'coupe', 'manual', 'petrol', 2, 500000, '#E10600', 'b2', ['sport'],
+        D('Коллекционная легенда Ferrari с битурбо V8. Только для опытных водителей, с депозитом.', 'Битурбо V8 бар Ferrari-дің коллекциялық аңызы. Тек тәжірибелі жүргізушілерге, депозитпен.', 'Collector’s Ferrari legend with a twin-turbo V8. Experienced drivers only, deposit required.')],
+      ['Mercedes-Benz', 'S-Class', 2022, 'premium', 'sedan', 'auto', 'petrol', 5, 120000, '#1C1C1E', 'b2', ['ac', 'camera', 'leather', 'heated', 'cruise', 'navi', 'sunroof', 'carplay'],
+        D('Эталон представительского седана: массаж, тишина и все технологии Mercedes.', 'Өкілдік седанның эталоны: массаж, тыныштық және Mercedes-тің барлық технологиялары.', 'The benchmark executive sedan: massage seats, silence and every Mercedes technology.')],
+      ['Mercedes-Benz', 'G-Class', 2021, 'premium', 'suv', 'auto', 'petrol', 5, 150000, '#2B2B2E', 'b4', ['ac', 'camera', 'awd', 'leather', 'navi', 'heated'],
+        D('Легендарный «Гелендваген»: три блокировки, статус и харизма.', 'Аңызға айналған «Гелендваген»: үш бұғаттау, мәртебе және харизма.', 'The legendary G-Wagon: three locking diffs, status and charisma.')],
+      ['Mercedes-Benz', 'CLS', 2020, 'business', 'sedan', 'auto', 'petrol', 5, 55000, '#7A7F87', 'b3', ['ac', 'camera', 'leather', 'heated', 'cruise'],
+        D('Четырёхдверное купе с элегантным силуэтом и мягким ходом.', 'Талғампаз сұлбасы мен жұмсақ жүрісі бар төрт есікті купе.', 'Four-door coupe with an elegant silhouette and a smooth ride.')],
+      ['Cadillac', 'Escalade', 2022, 'premium', 'suv', 'auto', 'petrol', 7, 110000, '#111114', 'b1', ['ac', 'camera', 'awd', 'leather', 'navi', 'heated', 'sunroof'],
+        D('Огромный американский люкс-внедорожник на 7 мест. Встреча гостей в аэропорту с размахом.', '7 орындық алып американдық люкс жолтабмас. Қонақтарды әуежайда салтанатпен қарсы алу үшін.', 'A huge 7-seat American luxury SUV. Meet your guests at the airport in style.')],
+      ['Lamborghini', 'Urus', 2022, 'sport', 'suv', 'auto', 'petrol', 5, 300000, '#F2B705', 'b2', ['ac', 'camera', 'awd', 'leather', 'sport', 'navi'],
+        D('Суперкар в кузове внедорожника: 650 л.с. и разгон до сотни за 3,6 секунды.', 'Жолтабмас кузовындағы суперкар: 650 а.к. және жүзге дейін 3,6 секундта.', 'A supercar in SUV form: 650 hp and 0–100 km/h in 3.6 seconds.')],
+      ['Lamborghini', 'Aventador', 2020, 'sport', 'coupe', 'auto', 'petrol', 2, 450000, '#3FA34D', 'b2', ['ac', 'leather', 'sport'],
+        D('Флагманский V12 Lamborghini. Двери-«ножницы» и звук, который не забыть.', 'Lamborghini-дің V12 флагманы. «Қайшы» есіктер және ұмытылмас дыбыс.', 'Lamborghini’s V12 flagship. Scissor doors and a sound you won’t forget.')],
+      ['Porsche', '911 Carrera', 2022, 'sport', 'coupe', 'auto', 'petrol', 4, 200000, '#C9CDD2', 'b2', ['ac', 'camera', 'leather', 'sport', 'navi'],
+        D('Икона среди спорткаров: идеальная управляемость и на треке, и в городе.', 'Спорткарлар арасындағы икона: тректе де, қалада да мінсіз басқарылады.', 'The sports car icon: perfect handling on track and in the city.')],
+      ['Porsche', 'Cayenne', 2022, 'premium', 'suv', 'auto', 'petrol', 5, 95000, '#1E3A5F', 'b4', ['ac', 'camera', 'awd', 'leather', 'navi', 'heated', 'sport'],
+        D('Спортивный премиум-внедорожник — быстрый на трассе и уверенный в горах.', 'Спорттық премиум жолтабмас — трассада жылдам, тауда сенімді.', 'Sporty premium SUV — fast on the highway and confident in the mountains.')],
+      ['Honda', 'NSX', 1991, 'sport', 'coupe', 'manual', 'petrol', 2, 120000, '#C8102E', 'b3', ['ac', 'sport'],
+        D('Японский суперкар 1991 года с алюминиевым кузовом, доведённый при участии Айртона Сенны.', 'Айртон Сеннаның қатысуымен жетілдірілген, алюминий кузовты 1991 жылғы жапон суперкары.', 'A 1991 Japanese supercar with an aluminium body, fine-tuned with Ayrton Senna’s input.')],
+      ['Chevrolet', 'Corvette C8', 2021, 'sport', 'coupe', 'auto', 'petrol', 2, 160000, '#F2B705', 'b2', ['ac', 'camera', 'leather', 'sport'],
+        D('Первый среднемоторный Corvette: V8 за спиной и характер настоящего суперкара.', 'Алғашқы ортақозғалтқышты Corvette: арқаңызда V8 және нағыз суперкар мінезі.', 'The first mid-engine Corvette: a V8 behind you and true supercar character.')],
+      ['Dodge', 'Challenger', 2020, 'sport', 'coupe', 'auto', 'petrol', 5, 60000, '#E35205', 'b3', ['ac', 'camera', 'leather', 'sport'],
+        D('Американский маслкар с мощным V8 — громкий, брутальный и харизматичный.', 'Қуатты V8 бар американдық маслкар — қатты, қатал әрі харизмалы.', 'American muscle car with a big V8 — loud, brutal and charismatic.')],
+      ['Ford', 'Mustang', 2021, 'sport', 'coupe', 'auto', 'petrol', 4, 55000, '#1E4FA0', 'b1', ['ac', 'camera', 'carplay', 'sport'],
+        D('Легендарный «пони-кар»: V8, яркий дизайн и драйв по Капшагайской трассе.', 'Аңызға айналған «пони-кар»: V8, жарқын дизайн және Қапшағай трассасында драйв.', 'The legendary pony car: V8, bold design and fun on the Kapshagay highway.')],
+      // Электро
+      ['Tesla', 'Model 3', 2023, 'electric', 'sedan', 'auto', 'electric', 5, 30000, '#F2F2F2', 'b2', ['ac', 'camera', 'navi', 'heated', 'cruise'],
+        D('Электроседан с автопилотом и запасом хода до 500 км. Зарядка в филиале бесплатно.', 'Автопилоты бар, 500 км-ге дейін жүретін электроседан. Филиалда зарядтау тегін.', 'Electric sedan with Autopilot and up to 500 km of range. Free charging at our branch.')],
+      ['Tesla', 'Model Y', 2023, 'electric', 'crossover', 'auto', 'electric', 5, 35000, '#1E3A5F', 'b3', ['ac', 'camera', 'awd', 'navi', 'heated', 'sunroof'],
+        D('Полноприводный электрокроссовер с панорамной крышей — тихо и мощно.', 'Панорамалық төбесі бар толық жетекті электрокроссовер — тыныш әрі қуатты.', 'AWD electric crossover with a panoramic roof — quiet and powerful.')],
+      ['Porsche', 'Taycan', 2022, 'electric', 'sedan', 'auto', 'electric', 4, 140000, '#5B6B7A', 'b2', ['ac', 'camera', 'leather', 'sport', 'navi', 'heated'],
+        D('Электрический спорткар Porsche: мгновенная тяга и разгон за 3,2 секунды.', 'Porsche электр спорткары: лезде тарту күші және 3,2 секундта үдеу.', 'Porsche’s electric sports car: instant torque and 0–100 in 3.2 seconds.')],
+      ['BYD', 'Han', 2024, 'electric', 'sedan', 'auto', 'electric', 5, 26000, '#8B1E2A', 'b1', ['ac', 'camera', 'leather', 'navi', 'heated', 'carplay'],
+        D('Китайский электроседан бизнес-класса с богатым оснащением и большим запасом хода.', 'Бай жабдықталған, ұзақ жүретін бизнес-кластағы қытайлық электроседан.', 'Chinese business-class electric sedan with rich equipment and long range.')],
+      ['Zeekr', '001', 2024, 'electric', 'hatch', 'auto', 'electric', 5, 38000, '#3A3A3D', 'b3', ['ac', 'camera', 'awd', 'leather', 'navi', 'sunroof'],
+        D('Стильный электро-лифтбек с полным приводом и мощностью более 500 л.с.', 'Толық жетекті, қуаты 500 а.к.-тан асатын стильді электролифтбек.', 'Stylish AWD electric liftback with over 500 hp.')],
+      ['Mercedes-Benz', 'EQS', 2023, 'electric', 'sedan', 'auto', 'electric', 5, 115000, '#C9CDD2', 'b2', ['ac', 'camera', 'leather', 'heated', 'navi', 'cruise', 'sunroof'],
+        D('Флагманский электроседан Mercedes с экраном Hyperscreen во всю панель.', 'Бүкіл панельді алатын Hyperscreen экраны бар Mercedes электр флагманы.', 'Mercedes’ flagship electric sedan with the dash-wide Hyperscreen.')],
+    ].map(([brand, model, year, category, body, transmission, fuel, seats, price, color, branchId, features, desc], i) =>
+      ({ id: 'c' + (15 + i), brand, model, year, category, body, transmission, fuel, seats, price, color, branchId, image: '', available: true, features, desc })),
   ];
 
   const R = (ru, kk, en) => ({ ru, kk, en });

@@ -156,13 +156,30 @@ export const carMedia = (car) => car.image
 
 // ---------- Горы (hero и маршруты) ----------
 export const mountainsSvg = () => `<svg class="mountains" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
-  <polygon points="0,190 0,120 120,70 210,110 330,30 420,95 520,50 610,100 720,20 830,90 930,45 1040,105 1150,40 1260,95 1360,60 1440,85 1440,190" fill="#2C2C30"/>
-  <polygon points="320,38 330,30 342,40 334,44" fill="#fff" opacity=".9"/>
-  <polygon points="712,28 720,20 730,30 721,33" fill="#fff" opacity=".9"/>
-  <polygon points="1142,48 1150,40 1160,50 1151,53" fill="#fff" opacity=".9"/>
-  <polygon points="512,58 520,50 529,59 521,61" fill="#fff" opacity=".8"/>
-  <polygon points="0,190 0,150 150,115 300,150 460,105 640,148 800,112 980,150 1140,118 1300,150 1440,125 1440,190" fill="#38383D"/>
+  <polygon class="mt-far" points="0,190 0,120 120,70 210,110 330,30 420,95 520,50 610,100 720,20 830,90 930,45 1040,105 1150,40 1260,95 1360,60 1440,85 1440,190"/>
+  <polygon class="mt-snow" points="320,38 330,30 342,40 334,44"/>
+  <polygon class="mt-snow" points="712,28 720,20 730,30 721,33"/>
+  <polygon class="mt-snow" points="1142,48 1150,40 1160,50 1151,53"/>
+  <polygon class="mt-snow" points="512,58 520,50 529,59 521,61"/>
+  <polygon class="mt-near" points="0,190 0,150 150,115 300,150 460,105 640,148 800,112 980,150 1140,118 1300,150 1440,125 1440,190"/>
   <polygon points="0,190 0,170 200,150 420,176 640,150 860,178 1080,152 1280,174 1440,160 1440,190" fill="#E10600"/>
+</svg>`;
+
+// Большой логотип для hero (Camry 75 анфас + надпись)
+export const heroLogoSvg = () => `<svg class="hero-logo" viewBox="28 20 184 106" role="img" aria-label="ZaRul’em">
+  <ellipse cx="120" cy="99" rx="92" ry="5" fill="#000" opacity=".35"/>
+  <path d="M72 50 L88 28 L152 28 L168 50 Z" fill="#3A3A3D"/>
+  <path d="M46 56 Q120 44 194 56 L204 72 L200 96 L40 96 L36 72 Z" fill="#fff"/>
+  <path d="M44 62 L94 66 L88 73 L50 70 Z" fill="#1C1C1E"/>
+  <path d="M196 62 L146 66 L152 73 L190 70 Z" fill="#1C1C1E"/>
+  <path d="M50 66 L90 68 M190 66 L150 68" stroke="#E10600" stroke-width="2"/>
+  <rect x="98" y="66" width="44" height="4" rx="2" fill="#1C1C1E"/>
+  <ellipse cx="120" cy="68" rx="5" ry="3.5" fill="#E10600"/>
+  <path d="M64 78 L176 78 L164 94 L76 94 Z" fill="#1C1C1E"/>
+  <path d="M70 83 L170 83 M74 88 L166 88" stroke="#555" stroke-width="1.5"/>
+  <path d="M40 80 L56 78 L58 92 L42 92 Z" fill="#1C1C1E"/>
+  <path d="M200 80 L184 78 L182 92 L198 92 Z" fill="#1C1C1E"/>
+  <text x="120" y="118" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="15" font-weight="800" fill="#fff" letter-spacing="2">ZARUL<tspan fill="#E10600">’</tspan>EM</text>
 </svg>`;
 
 const ROUTE_COLORS = ['#2C2C30', '#3A3A40', '#E10600'];

@@ -1,11 +1,11 @@
 import { all, get, where, insert, remove, isCarFree, carRating, calcPrice, EXTRAS } from './db.js';
 import { t, getLang } from './i18n.js';
-import { $, $$, esc, icon, money, fmtDate, today, addDays, tr, stars, highlight, carMedia, carSvg, mountainsSvg, routeArt, avatarHtml, toast } from './ui.js';
+import { $, $$, esc, icon, money, fmtDate, today, addDays, tr, stars, highlight, carMedia, carSvg, mountainsSvg, heroLogoSvg, routeArt, avatarHtml, toast } from './ui.js';
 import { currentUser } from './auth.js';
 import { go } from './app.js';
 import { startBooking } from './account.js';
 
-export const CATEGORIES = ['economy', 'comfort', 'business', 'crossover', 'suv', 'premium', 'sport'];
+export const CATEGORIES = ['economy', 'comfort', 'business', 'crossover', 'suv', 'premium', 'sport', 'electric'];
 export const BODY_TYPES = ['sedan', 'hatch', 'coupe', 'crossover', 'suv'];
 export const FEATURES = ['ac', 'bluetooth', 'camera', 'carplay', 'leather', 'cruise', 'heated', 'awd', 'navi', 'sunroof', 'sport'];
 const FEATURE_ICONS = { ac: 'air-conditioning', bluetooth: 'bluetooth', camera: 'camera', carplay: 'device-mobile', leather: 'armchair', cruise: 'steering-wheel', heated: 'flame', awd: 'road', navi: 'map-2', sunroof: 'sun', sport: 'bolt' };
@@ -77,10 +77,10 @@ export function home(el) {
         <div class="hero-places">${t('heroPlaces').split('|').map(p => `<span>${icon('mountain')} ${esc(p)}</span>`).join('')}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a href="#/catalog" class="btn btn-primary">${icon('car')} ${t('chooseCar')}</a>
-          <a href="#/routes" class="btn" style="background:rgba(255,255,255,.1);color:#fff">${icon('route')} ${t('navRoutes')}</a>
+          <a href="#/routes" class="btn btn-hero-ghost">${icon('route')} ${t('navRoutes')}</a>
         </div>
       </div>
-      <div class="hero-car">${carSvg('sedan', '#F2F2F2')}</div>
+      <div class="hero-car">${heroLogoSvg()}</div>
     </div>
     ${mountainsSvg()}
   </section>
@@ -168,7 +168,7 @@ export function catalog(el, { query }) {
         <div class="field"><label for="f-tr">${t('transmission')}</label><select id="f-tr"><option value="">${t('any')}</option><option value="auto">${t('tr_auto')}</option><option value="manual">${t('tr_manual')}</option></select></div>
         <div class="field"><label for="f-seats">${t('seatsMin')}</label><select id="f-seats"><option value="0">${t('any')}</option><option value="5">5+</option><option value="7">7+</option></select></div>
         <div class="field"><label for="f-price">${t('priceUpTo')}: <b id="f-price-v">${money(state.maxPrice)}</b></label>
-          <input type="range" id="f-price" min="10000" max="${maxCarPrice}" step="1000" value="${state.maxPrice}"></div>
+          <input type="range" id="f-price" min="5000" max="${maxCarPrice}" step="5000" value="${state.maxPrice}"></div>
       </aside>
       <div>
         <div class="toolbar"><span class="muted" id="count"></span>

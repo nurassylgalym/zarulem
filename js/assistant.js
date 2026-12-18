@@ -23,25 +23,34 @@ const INTENTS = [
   ['contacts', /(телефон|контакт|позвон|связ|байланыс|phone|contact|call)/],
   ['family', /(семь|дет|7 мест|семимест|компани|отбасы|бала|family|kids|child|seven|7 seats|group)/],
   ['mountain', /(гор|кольсай|көлсай|чарын|шарын|медеу|шымбулак|шымбұлақ|озер|бао|тау|көл|mountain|lake|canyon|kolsai|charyn|offroad|бездорож|внедорож|джип)/],
-  ['sport', /(спорт|supra|супра|драйв|быстр|жылдам|sport|fast|race)/],
+  ['electric', /(электр|electric|\bev\b|tesla|тесла|заряд|charg)/],
+  ['sport', /(спорт|supra|супра|драйв|быстр|жылдам|sport|fast|race|суперкар|supercar)/],
   ['premium', /(премиум|бизнес|люкс|делов|presti|premium|business|luxury|vip|свадьб|той)/],
   ['cheap', /(дешев|дёшев|бюджет|эконом|недорог|арзан|үнем|cheap|budget|econom|afford|low price|минимал)/],
 ];
 
-const CYRILLIC = { camry: 'камри', cobalt: 'кобальт', supra: 'супра', prado: 'прадо', accent: 'акцент', sonata: 'соната', sportage: 'спортейдж', tucson: 'туссан', tiggo: 'тигго', jolion: 'джолион', polo: 'поло', rio: 'рио', '300': 'крузак' };
-const GENERIC = new Set(['land', 'cruiser', 'pro', 'mk4', '75', 'x', 'es', '250', '7']);
+const CYRILLIC = { camry: 'камри', cobalt: 'кобальт', supra: 'супра', prado: 'прадо', accent: 'акцент', sonata: 'соната', sportage: 'спортейдж', tucson: 'туссан', tiggo: 'тигго', jolion: 'джолион', polo: 'поло', rio: 'рио', '300': 'крузак',
+  phantom: 'фантом', skyline: 'скайлайн', priora: 'приора', f40: 'ф40', 's-class': 's класс', 'g-class': 'гелик', cls: 'цлс', escalade: 'эскалейд', urus: 'урус', aventador: 'авентадор', carrera: 'каррера', cayenne: 'кайен', nsx: 'нсх', corvette: 'корвет', challenger: 'челленджер', mustang: 'мустанг', taycan: 'тайкан' };
+const GENERIC = new Set(['land', 'cruiser', 'pro', 'mk4', '75', 'x', 'es', '250', '7', 'model', 'han', 'is', 'lx']);
+const BRAND_KEYS = new Set(['lexus', 'лексус']); // бренд — слабый ключ, конкретная модель важнее
+const EXTRA_KEYS = { 'Land Cruiser 300': ['lc300', 'lc 300', 'cruiser 300'], 'LX 570': ['lx570', 'лх570', 'lx 570'], 'IS 350': ['is350', 'is 350'], '911 Carrera': ['911', 'porsche 911', 'порше 911'],
+  'G-Class': ['g-wagon', 'g wagon', 'гелендваген', 'g-класс', 'g class', 'гелик'], 'S-Class': ['s class', 's-класс', 'эска'], 'Model 3': ['model 3', 'модель 3', 'tesla 3'], 'Model Y': ['model y', 'модель y', 'tesla y'],
+  Han: ['byd', 'бид'], '001': ['zeekr', 'зикр'], 'Phantom': ['rolls', 'роллс', 'rr phantom'], 'F40': ['ferrari', 'феррари'], 'Camry 70': ['camry 70', 'камри 70'], 'Camry 75': ['camry 75', 'камри 75'], M6: ['haval m6', 'хавал м6'] };
 function carKeywords(c) {
   const words = c.model.toLowerCase().split(/\s+/).filter(w => !GENERIC.has(w));
-  const keys = [c.model.toLowerCase(), ...words.filter(w => w.length > 2 && !/^\d+$/.test(w))];
+  const full = c.model.toLowerCase();
+  const keys = [...(GENERIC.has(full) ? [] : [full]), ...words.filter(w => w.length > 2 && !/^\d+$/.test(w))];
   words.forEach(w => { if (CYRILLIC[w]) keys.push(CYRILLIC[w]); });
-  if (c.model === 'Land Cruiser 300') keys.push('lc300', 'lc 300', 'cruiser 300');
+  keys.push(...(EXTRA_KEYS[c.model] || []));
   if (c.brand === 'Lexus') keys.push('lexus', 'лексус');
   return keys;
 }
 
 function detect(text) {
   const s = text.toLowerCase();
-  const car = all('cars').find(c => carKeywords(c).some(k => s.includes(k)));
+  // выбираем машину с самым длинным совпавшим ключом (camry 70 vs camry 75, lexus lx 570 vs lexus es)
+  let car = null, best = 0;
+  all('cars').forEach(c => carKeywords(c).forEach(k => { const score = BRAND_KEYS.has(k) ? 1 : k.length; if (s.includes(k) && score > best) { best = score; car = c; } }));
   const daysMatch = s.match(/(\d{1,2})\s*(дн|день|дня|сут|күн|тәулік|day|night)/);
   const intents = INTENTS.filter(([, re]) => re.test(s)).map(([k]) => k);
   return { car, days: daysMatch ? Number(daysMatch[1]) : 0, intents };
@@ -73,6 +82,7 @@ function answer(text) {
     }
     case 'family': return { text: t('ai_family'), cars: top(available().filter(c => c.seats >= 7).concat(available().filter(c => c.body === 'crossover'))) };
     case 'premium': return { text: t('ai_premium'), cars: top(available().filter(c => ['business', 'premium'].includes(c.category)).sort((a, b) => b.price - a.price)) };
+    case 'electric': return { text: t('ai_electric'), cars: top(available().filter(c => c.category === 'electric' || c.fuel === 'electric')) };
     case 'sport': return { text: t('ai_sport'), cars: top(available().filter(c => c.category === 'sport' || c.body === 'coupe')) };
     case 'docs': return { text: t('ai_docs') };
     case 'deposit': return { text: t('ai_deposit') };
