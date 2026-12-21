@@ -61,37 +61,51 @@
 
 На странице входа есть кнопки, которые сами подставляют эти данные. В админке есть кнопка «Сбросить демо-данные».
 
-## Модель данных (для ER-диаграммы)
+## База данных PostgreSQL
 
-| Сущность | PK | FK | Основные поля |
+Полная версия сайта работает с сервером на **Node.js + Express** и базой **PostgreSQL**. В базе **9 таблиц** — столько же сущностей на ER-диаграмме, названия совпадают. Схема — в [`server/schema.sql`](server/schema.sql).
+
+| Таблица | PK | FK | Основные столбцы |
 |---|---|---|---|
-| User | id | — | name, email, phone, city, avatar, role, passHash |
-| Branch | id | — | name, address, hours, phone |
-| Car | id | branchId → Branch | brand, model, year, category, body, transmission, fuel, seats, price, image |
-| Route | id | — | name, distance, hours, difficulty, body |
-| Booking | id | userId → User, carId → Car, pickupBranchId / returnBranchId → Branch | from, to, extras, days, total, status, paymentStatus |
-| Payment | id | bookingId → Booking, userId → User | amount, method, status |
-| Review | id | userId → User, carId → Car | rating, text |
-| Favorite | id | userId → User, carId → Car | — |
-| Notification | id | userId → User | key, vars, read |
+| users | id | — | name, email (UNIQUE), phone, city, avatar, role (user / manager / admin), pass_hash, blocked |
+| branches | id | — | name, address, hours, phone |
+| cars | id | branch_id → branches | brand, model, year, category, body, transmission, fuel, seats, price, features, available |
+| routes | id | — | name, distance, hours, difficulty, body |
+| bookings | id | user_id → users, car_id → cars, pickup_branch_id / return_branch_id → branches | date_from, date_to, extras, days, total, status, payment_status |
+| payments | id | booking_id → bookings, user_id → users | amount, method, status |
+| reviews | id | user_id → users, car_id → cars | rating (1–5), text |
+| favorites | id | user_id → users, car_id → cars | UNIQUE (user_id, car_id) |
+| notifications | id | user_id → users | key, vars, read |
 
-**Актёры (Use-Case):** Гость, Клиент, Менеджер, Администратор (и AI-помощник как внешняя система).
+**Use-Case:** 4 актёра = 3 роли из `users.role` (клиент, менеджер, администратор) + гость; 12 прецедентов.
+
+Запросы для показа базы в pgAdmin (количество строк, JOIN броней, внешние ключи) — в [`server/demo-queries.sql`](server/demo-queries.sql).
 
 ## Технологии
 
-- HTML5, CSS3 (CSS-переменные для тем, адаптивная вёрстка) и JavaScript (ES-модули) без сборщика.
-- SPA с hash-роутингом — работает на GitHub Pages.
-- Данные хранятся в `localStorage` браузера (демо-база). Каждый посетитель получает свою копию данных.
+- **Фронтенд:** HTML5, CSS3 (CSS-переменные для тем, адаптивная вёрстка) и JavaScript (ES-модули) без сборщика. SPA с hash-роутингом.
+- **Бэкенд:** Node.js 20+ и Express 5 — REST API `/api`: вход, регистрация, смена пароля и CRUD для каждой таблицы. Роли проверяются на сервере (ответ 403), хэши паролей в браузер не отправляются.
+- **База данных:** PostgreSQL 17 (драйвер `pg`), администрирование — pgAdmin 4.
+- **GitHub Pages:** онлайн-демо без сервера. Там данные хранятся в `localStorage` браузера, у каждого посетителя своя копия.
 - Иконки — Tabler Icons, шрифты — Inter и Montserrat.
 
-## Запуск локально
+## Запуск локально (с базой PostgreSQL)
+
+1. Установите [Node.js](https://nodejs.org) 20+ и [PostgreSQL](https://www.postgresql.org/download/) (вместе с pgAdmin).
+2. Скопируйте `.env.example` в `.env` и впишите пароль пользователя `postgres` и любую длинную строку в `SESSION_SECRET`.
+3. Установите зависимости и запустите сервер:
 
 ```bash
 cd zarulem
-python -m http.server 5500
+npm install
+npm start
 ```
 
-Откройте http://localhost:5500. ES-модули не работают при открытии файла напрямую (`file://`), поэтому нужен локальный сервер.
+4. Откройте http://localhost:3000.
+
+При первом запуске сервер сам создаёт базу `zarulem`, 9 таблиц и заполняет их демо-данными. В pgAdmin база находится в **Servers → PostgreSQL 17 → Databases → zarulem → Schemas → public → Tables**.
+
+Без сервера сайт тоже работает (как на GitHub Pages), например через `python -m http.server 5500`. В этом режиме данные хранятся только в браузере.
 
 ## Структура
 
@@ -100,11 +114,16 @@ index.html          — точка входа
 css/style.css       — стили, светлая и тёмная темы
 js/app.js           — роутер, шапка, подвал, тема
 js/i18n.js          — переводы RU / KZ / EN
-js/db.js            — демо-база данных и бизнес-логика
+js/db.js            — данные: загрузка из API (или localStorage), CRUD, бизнес-логика
 js/auth.js          — регистрация, вход, роли
 js/pages.js         — главная, каталог, авто, поиск, маршруты, филиалы
 js/account.js       — профиль, бронирование, оплата, избранное
 js/admin.js         — админ-панель (CRUD + роли)
 js/assistant.js     — AI-помощник
+server/server.js    — Express: REST API и раздача сайта
+server/schema.sql   — схема базы PostgreSQL (9 таблиц)
+server/demo-queries.sql — запросы для показа в pgAdmin
+package.json        — зависимости и команда npm start
+.env.example        — шаблон настроек (сам .env в git не попадает)
 assets/             — логотип и favicon
 ```

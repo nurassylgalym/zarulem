@@ -185,7 +185,7 @@ function carFields() {
 }
 
 function cars(box, u) {
-  box.innerHTML = `<div class="admin-head"><h2 style="margin:0">${t('adm_cars')} <span class="muted" style="font-size:16px">(${all('cars').length})</span></h2>
+  box.innerHTML = `<div class="admin-head"><h2 style="margin:0">${t('adm_cars')} <span class="muted" style="font-size:16px" id="cars-count">(${all('cars').length})</span></h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${searchBox('cq')}<button class="btn btn-primary" id="add-car">${icon('plus')} ${t('addCar')}</button></div></div>
     <div class="card table-wrap"><table><thead><tr><th></th><th>${t('car')}</th><th>${t('carClass')}</th><th>${t('pricePerDay')}</th><th>${t('branch')}</th><th>${t('rating')}</th><th>${t('status')}</th><th></th></tr></thead><tbody id="ct"></tbody></table></div>
     ${!isAdmin(u) ? `<p class="muted" style="font-size:13px;margin-top:10px">${icon('info-circle')} ${t('managerNoDelete')}</p>` : ''}`;
@@ -193,6 +193,7 @@ function cars(box, u) {
   const draw = () => {
     const q = $('#cq').value.trim().toLowerCase();
     const list = all('cars').filter(c => !q || `${c.brand} ${c.model} ${c.year}`.toLowerCase().includes(q));
+    $('#cars-count').textContent = `(${all('cars').length})`;
     $('#ct').innerHTML = list.map(c => {
       const r = carRating(c.id), b = get('branches', c.branchId);
       return `<tr><td class="mini-thumb">${carMedia(c)}</td><td><b>${esc(c.brand)} ${esc(c.model)}</b><br><small class="muted">${c.year} · ${t('tr_' + c.transmission)}</small></td>

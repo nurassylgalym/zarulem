@@ -1,6 +1,6 @@
-import { initDB, where, update, all } from './db.js';
+import { initDB, where, update, all, isServer, getToken } from './db.js';
 import { t, getLang, setLang, LANGS } from './i18n.js';
-import { $, $$, esc, icon, avatarHtml, logoSvg, fmtDateTime, fmtDate } from './ui.js';
+import { $, $$, esc, icon, avatarHtml, logoSvg, fmtDateTime, fmtDate, toast } from './ui.js';
 import { currentUser, logout, isStaff } from './auth.js';
 import * as pages from './pages.js';
 import * as account from './account.js';
@@ -177,6 +177,9 @@ function renderFooter() {
 // ---------- Старт ----------
 async function start() {
   await initDB();
+  // Режим сервера: без токена (или если пользователь удалён) вход недействителен.
+  if (isServer() && (!getToken() || !currentUser())) logout();
+  window.addEventListener('zr:db-error', (e) => toast(t('dbError') + ': ' + e.detail, 'err'));
   document.documentElement.lang = getLang() === 'kk' ? 'kk' : getLang();
   window.addEventListener('hashchange', render);
   window.addEventListener('zr:lang', () => { renderFooter(); mountAssistant(); });

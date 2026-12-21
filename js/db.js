@@ -1,6 +1,7 @@
-// Демо-база данных в localStorage. На GitHub Pages нет сервера,
-// поэтому все сущности (ER-модель) хранятся в браузере.
-// Сущности: User, Car, Branch, Route, Booking, Payment, Review, Notification, Favorite.
+// Слой данных сайта. Две реализации с одинаковым интерфейсом:
+//  - сервер (npm start): PostgreSQL через REST API (server/server.js);
+//  - GitHub Pages: демо-копия в localStorage браузера.
+// 9 сущностей = 9 таблиц: User, Branch, Car, Route, Booking, Payment, Review, Notification, Favorite.
 
 const KEY = 'zarulem_db_v2'; // v2: расширенный автопарк + электро
 let db = null;
@@ -169,7 +170,52 @@ async function seed() {
   return { version: 1, seq: 100, users, cars, branches, routes, bookings, payments, reviews, notifications, favorites };
 }
 
+export { seed as seedData }; // сервер берёт отсюда те же стартовые данные
+
+// ---------- Режим работы ----------
+// server: сайт открыт через `npm start` — данные в PostgreSQL, изменения уходят в REST API.
+// local:  GitHub Pages (без сервера) — данные в localStorage браузера.
+let mode = 'local';
+const TOKEN = 'zarulem_token';
+export const isServer = () => mode === 'server';
+export const getToken = () => { try { return localStorage.getItem(TOKEN); } catch (e) { return null; } };
+export const setToken = (tok) => { try { tok ? localStorage.setItem(TOKEN, tok) : localStorage.removeItem(TOKEN); } catch (e) {} };
+
+export async function api(method, path, body) {
+  const tok = getToken();
+  const r = await fetch('api/' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+// Записи в базу идут строго по очереди (бронь раньше платежа и т.д.).
+let queue = Promise.resolve();
+function send(method, path, body) {
+  if (mode !== 'server') return;
+  queue = queue.then(() => api(method, path, body)).catch(err => {
+    console.error('DB write failed:', method, path, err.message);
+    window.dispatchEvent(new CustomEvent('zr:db-error', { detail: err.message }));
+  });
+}
+
+async function loadFromServer() {
+  if (location.protocol === 'file:' || location.hostname.endsWith('github.io')) return null;
+  try {
+    const r = await fetch('api/db', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return data && data.users ? data : null;
+  } catch (e) { return null; }
+}
+
 export async function initDB() {
+  const remote = await loadFromServer();
+  if (remote) { db = remote; mode = 'server'; return; }
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) db = JSON.parse(raw);
@@ -181,6 +227,7 @@ export async function initDB() {
 }
 
 export function save() {
+  if (mode === 'server') return true;
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
     return true;
@@ -191,6 +238,12 @@ export function save() {
 }
 
 export async function resetDB() {
+  if (mode === 'server') {
+    await queue;
+    await api('POST', 'reset');
+    db = await loadFromServer();
+    return;
+  }
   db = await seed();
   save();
 }
@@ -199,12 +252,22 @@ export const all = (table) => db[table];
 export const get = (table, id) => db[table].find(x => x.id === id);
 export const where = (table, fn) => db[table].filter(fn);
 
-export function insert(table, obj) {
+export function nextId(table) {
   const prefix = { users: 'u', cars: 'c', branches: 'b', routes: 'r', bookings: 'k', payments: 'p', reviews: 'v', notifications: 'n', favorites: 'f' }[table] || 'x';
   db.seq += 1;
-  const row = { id: prefix + db.seq, createdAt: new Date().toISOString(), ...obj };
+  return prefix + db.seq;
+}
+
+// Добавить в локальную копию строку, которую уже создал сервер (регистрация).
+export function adopt(table, row) {
+  if (row && !get(table, row.id)) db[table].push(row);
+}
+
+export function insert(table, obj) {
+  const row = { id: nextId(table), createdAt: new Date().toISOString(), ...obj };
   db[table].push(row);
   save();
+  send('POST', table, row);
   return row;
 }
 
@@ -213,6 +276,7 @@ export function update(table, id, patch) {
   if (!row) return null;
   Object.assign(row, patch);
   save();
+  send('PATCH', `${table}/${id}`, patch);
   return row;
 }
 
@@ -220,11 +284,14 @@ export function remove(table, id) {
   const i = db[table].findIndex(x => x.id === id);
   if (i >= 0) db[table].splice(i, 1);
   save();
+  send('DELETE', `${table}/${id}`);
 }
 
 export function removeWhere(table, fn) {
+  const gone = db[table].filter(fn);
   db[table] = db[table].filter(x => !fn(x));
   save();
+  gone.forEach(x => send('DELETE', `${table}/${x.id}`));
 }
 
 // ---------- Бизнес-логика ----------
